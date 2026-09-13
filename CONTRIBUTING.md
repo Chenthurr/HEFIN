@@ -12,3 +12,10 @@ HEFIN handles healthcare-related information, so changes should favor safety, tr
 ## Pull requests
 
 Explain the problem, implementation, safety implications, and validation performed. Keep changes focused so they can be reviewed and reverted independently.
+
+## Pre-merge checklist
+
+- [ ] Safety-sensitive behavior has regression coverage.
+- [ ] Retrieved or generated content does not expose secrets or private documents.
+- [ ] API and authentication changes include validation for failure paths.
+- [ ] Changes to prompts or model routing document their expected behavior.
