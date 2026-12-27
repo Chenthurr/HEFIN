@@ -1,4 +1,6 @@
 from functools import lru_cache
+
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -39,6 +41,17 @@ class Settings(BaseSettings):
 
     # CORS
     allowed_origins: str = "http://localhost:3000"
+
+    @model_validator(mode="after")
+    def validate_production_settings(self):
+        if self.environment.strip().lower() == "production":
+            if self.debug:
+                raise ValueError("DEBUG must be false in production")
+            if len(self.secret_key) < 32 or self.secret_key in {"change_me", "change-this-in-production"}:
+                raise ValueError("SECRET_KEY must be a unique value of at least 32 characters in production")
+            if self.minio_access_key == "hefin" or self.minio_secret_key == "hefin_dev_secret":
+                raise ValueError("Production MinIO credentials must be explicitly configured")
+        return self
 
     @property
     def cors_origins(self) -> list[str]:
